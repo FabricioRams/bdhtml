@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototipo LogiPerú - Control de Reposición</title>
+    <style>
+        /* Estilos Generales */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        h1, h2 {
+            color: #005a9c;
+            padding: 20px 25px 0 25px;
+        }
+        
+        h1 {
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 20px;
+            margin-top: 0;
+        }
+        
+        h2 {
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 8px;
+            margin: 20px 25px;
+        }
+
+        /* Estilos del Formulario */
+        form {
+            padding: 0 25px 25px 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box; /* Asegura que el padding no afecte el ancho */
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 5px rgba(0,123,255,0.25);
+        }
+
+        .form-actions {
+            grid-column: 1 / -1; /* Ocupa todo el ancho */
+            text-align: right;
+            margin-top: 15px;
+        }
+
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Estilos de la Tabla de Consulta */
+        .table-container {
+            padding: 0 25px 25px 25px;
+            overflow-x: auto; /* Para responsividad en tablas */
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        thead {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        /* Clases de Estado (para la tabla) */
+        .status {
+            padding: 5px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #fff;
+            text-align: center;
+        }
+        .status-pendiente { background-color: #ffc107; color: #333; }
+        .status-aprobada { background-color: #17a2b8; }
+        .status-completada { background-color: #28a745; }
+        .status-cancelada { background-color: #dc3545; }
+        
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>LogiPerú - Prototipo de Control de Reposición</h1>
+
+        <section id="formulario">
+            <h2>Registrar Solicitud de Reposición</h2>
+            <form action="#simular-envio" method="POST">
+                
+                <div class="form-group">
+                    <label for="producto">Producto:</label>
+                    <select id="producto" name="IdProducto" required>
+                        <option value="">Seleccione un producto...</option>
+                        <option value="1">Laptop Dell XPS 13</option>
+                        <option value="2">Mouse Inalámbrico Logitech</option>
+                        <option value="3">Teclado Mecánico RGB</option>
+                        <option value="4">Monitor 24" Samsung</option>
+                        <option value="5">Disco Duro SSD 1TB</option>
+                        <option value="7">Impresora Laser HP</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="cantidad">Cantidad Solicitada:</label>
+                    <input type="number" id="cantidad" name="CantidadSolicitada" min="1" placeholder="Ej: 25" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="proveedor">Proveedor (Opcional):</label>
+                    <select id="proveedor" name="IdProveedor">
+                        <option value="">Seleccionar proveedor...</option>
+                        <option value="1">TecnoImport S.A.</option>
+                        <option value="2">CompuMundo S.A.C.</option>
+                        <option value="3">ElectroParts E.I.R.L.</option>
+                        <option value="4">Dell Perú S.A.</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="usuario">Usuario Generador:</label>
+                    <select id="usuario" name="UsuarioGenerador" required>
+                        <option value="">Seleccione su usuario...</option>
+                        <option value="almacenero">Jorge Díaz Castillo (Almacenero)</option>
+                        <option value="almacen2">Roberto Castro Díaz (Almacenero)</option>
+                        <option value="gerente1">Carmen Ruiz Velasco (Gerente)</option>
+                        <option value="admin">Administrador del Sistema (Admin)</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit">Enviar Solicitud</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="consulta">
+            <h2>Consulta de Estado de Órdenes</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Orden</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Estado</th>
+                            <th>Fecha Creación</th>
+                            <th>Generado por</th>
+                            <th>Fecha Aprobación</th>
+                            <th>Aprobado por</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>21</td>
+                            <td>Hub USB-C 7 en 1</td>
+                            <td>30</td>
+                            <td><span class="status status-pendiente">Pendiente</span></td>
+                            <td>2024-01-18</td>
+                            <td>sistema</td>
+                            <td>N/A</td>
+                            <td>N/A</td>
+                        </tr>
+                        <tr>
+                            <td>20</td>
+                            <td>Mouse Inalámbrico Logitech</td>
+                            <td>10</td>
+                            <td><span class="status status-aprobada">Aprobada</span></td>
+                            <td>2024-01-17</td>
+                            <td>sistema</td>
+                            <td>2024-01-17</td>
+                            <td>gerente2</td>
+                        </tr>
+                         <tr>
+                            <td>19</td>
+                            <td>Altavoz Bluetooth JBL</td>
+                            <td>15</td>
+                            <td><span class="status status-aprobada">Aprobada</span></td>
+                            <td>2024-01-11</td>
+                            <td>sistema</td>
+                            <td>2024-01-11</td>
+                            <td>gerente2</td>
+                        </tr>
+                        <tr>
+                            <td>17</td>
+                            <td>Smartphone Samsung Galaxy</td>
+                            <td>20</td>
+                            <td><span class="status status-completada">Completada</span></td>
+                            <td>2024-01-05</td>
+                            <td>sistema</td>
+                            <td>2024-01-05</td>
+                            <td>gerente1</td>
+                        </tr>
+                        <tr>
+                            <td>16</td>
+                            <td>Estuche Tablet Universal</td>
+                            <td>55</td>
+                            <td><span class="status status-cancelada">Cancelada</span></td>
+                            <td>2024-01-09</td>
+                            <td>sistema</td>
+                            <td>2024-01-09</td>
+                            <td>gerente1</td>
+                        </tr>
+                        <tr>
+                            <td>15</td>
+                            <td>Kit Limpieza Computadora</td>
+                            <td>45</td>
+                            <td><span class="status status-aprobada">Aprobada</span></td>
+                            <td>2024-01-13</td>
+                            <td>sistema</td>
+                            <td>2024-01-13</td>
+                            <td>gerente2</td>
+                        </tr>
+                        <tr>
+                            <td>13</td>
+                            <td>Silla Oficina Ergonómica</td>
+                            <td>6</td>
+                            <td><span class="status status-completada">Completada</span></td>
+                            <td>2024-01-07</td>
+                            <td>sistema</td>
+                            <td>2024-01-07</td>
+                            <td>gerente1</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>
